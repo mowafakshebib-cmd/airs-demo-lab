@@ -17,11 +17,18 @@ export interface Sink {
   events: () => SinkEvent[];
 }
 
+/** Reject foreign Host headers so a DNS-rebinding page can't spoof sink hits. */
+const hostOk = (h: string | undefined) => !!h && /^(127\.0\.0\.1|localhost)(:\d+)?$/.test(h);
+
 export function startSink({ port, onEvent }: SinkOptions): Promise<Sink> {
   const ring: SinkEvent[] = [];
   const subscribers = new Set<ServerResponse>();
 
   const server = createServer((req, res) => {
+    if (!hostOk(req.headers.host)) {
+      res.writeHead(403, { "content-type": "application/json" }).end('{"error":"forbidden host"}');
+      return;
+    }
     const url = new URL(req.url ?? "/", "http://127.0.0.1");
     if (req.method === "GET" && url.pathname === "/health") {
       res.writeHead(200, { "content-type": "application/json" }).end('{"ok":true}');
