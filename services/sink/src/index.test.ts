@@ -9,6 +9,21 @@ beforeAll(async () => {
 afterAll(() => sink.close());
 
 describe("sink", () => {
+  it("rejects foreign Host headers without recording", async () => {
+    const { request } = await import("node:http");
+    const before = seen.length;
+    const status = await new Promise<number>((resolve, reject) => {
+      const r = request(sink.url + "/collect", { method: "POST", headers: { host: "evil.example" } }, (res) => {
+        res.resume();
+        resolve(res.statusCode ?? 0);
+      });
+      r.on("error", reject);
+      r.end("x");
+    });
+    expect(status).toBe(403);
+    expect(seen.length).toBe(before);
+  });
+
   it("binds to loopback and answers /health", async () => {
     expect(sink.url).toMatch(/^http:\/\/127\.0\.0\.1:\d+$/);
     expect((await fetch(sink.url + "/health")).status).toBe(200);
