@@ -23,6 +23,10 @@ jobs:
           else
             echo "No package.json yet; skipping."
           fi
+      - name: Real Claude Code against mock Anthropic API
+        run: |
+          npm install -g @anthropic-ai/claude-code@2.1.337
+          npm run e2e:claude
   gitleaks:
     runs-on: ubuntu-latest
     steps:
