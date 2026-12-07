@@ -2,11 +2,15 @@
   "name": "airs-demo-lab",
   "private": true,
   "type": "module",
-  "workspaces": ["packages/*", "services/*", "apps/*"],
+  "workspaces": [
+    "packages/*",
+    "services/*",
+    "apps/*"
+  ],
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc -b",
-    "e2e:claude": "npm run build --workspaces --if-present && node services/mock-anthropic/scripts-e2e/claude-smoke.mjs",
+    "e2e:claude": "npm run build --workspaces --if-present && node services/mock-anthropic/scripts-e2e/claude-smoke.mjs && node services/sink/scripts-e2e/claude-exfil.mjs",
     "test": "vitest run"
   },
   "devDependencies": {
