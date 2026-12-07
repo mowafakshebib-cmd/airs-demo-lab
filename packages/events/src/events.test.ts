@@ -30,6 +30,7 @@ describe("validation", () => {
     expect(safeParseEvent({ ...ok, type: "nope" }).success).toBe(false);
     expect(safeParseEvent({ ...ok, extra: 1 }).success).toBe(false);
     expect(safeParseEvent({ ...ok, v: 2 }).success).toBe(false);
+    expect(safeParseEvent({ ...ok, data: { text: "hi", extra: 1 } }).success).toBe(false);
   });
 
   it("makeEvent fills envelope and validates data", () => {

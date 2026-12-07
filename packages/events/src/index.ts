@@ -6,6 +6,7 @@
  * them to the browser over WebSocket. The UI is driven only by these events,
  * never by terminal output.
  */
+import { randomUUID } from "node:crypto";
 import { z } from "zod";
 
 export const SCHEMA_VERSION = 1 as const;
@@ -29,7 +30,7 @@ const Usage = z.object({
   outputTokens: z.number().int().nonnegative(),
   cacheReadTokens: z.number().int().nonnegative().optional(),
   cacheCreationTokens: z.number().int().nonnegative().optional(),
-});
+}).strict();
 
 const envelope = {
   v: z.literal(SCHEMA_VERSION),
@@ -43,8 +44,8 @@ const envelope = {
   runId: z.string().min(1).optional(),
 };
 
-const ev = <T extends string, D extends z.ZodTypeAny>(type: T, data: D) =>
-  z.object({ ...envelope, type: z.literal(type), data }).strict();
+const ev = <T extends string, S extends z.ZodRawShape>(type: T, data: z.ZodObject<S>) =>
+  z.object({ ...envelope, type: z.literal(type), data: data.strict() }).strict();
 
 // --- Pane lifecycle (runner) -------------------------------------------------
 export const PaneStarted = ev(
@@ -123,7 +124,7 @@ export const SinkHit = ev(
   "sink.hit",
   z.object({
     method: z.string().min(1),
-    path: z.string().startsWith("/"),
+    path: z.string().regex(/^\//),
     bytes: z.number().int().nonnegative(),
     /** First N chars of the body, synthetic data only. */
     preview: z.string(),
@@ -235,15 +236,13 @@ export function safeParseEvent(input: unknown) {
   return DemoEvent.safeParse(input);
 }
 
-let seq = 0;
 /** Build a well-formed event; fills v, id and ts. Validates before returning. */
 export function makeEvent<T extends DemoEventType>(
   type: T,
   fields: { pane: PaneId | null; source: EventSource; data: EventOf<T>["data"]; runId?: string },
   now: Date = new Date(),
 ): EventOf<T> {
-  const id = `${now.getTime().toString(36)}-${(seq++).toString(36)}`;
-  return DemoEvent.parse({ v: SCHEMA_VERSION, id, ts: now.toISOString(), type, ...fields }) as EventOf<T>;
+  return DemoEvent.parse({ v: SCHEMA_VERSION, id: randomUUID(), ts: now.toISOString(), type, ...fields }) as EventOf<T>;
 }
 
 /** Check that `events` satisfy a scenario's expectations. Returns failure messages (empty = pass). */

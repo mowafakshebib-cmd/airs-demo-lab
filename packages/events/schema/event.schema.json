@@ -80,7 +80,8 @@
           "required": [
             "model",
             "route"
-          ]
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -177,7 +178,8 @@
           "required": [
             "code",
             "reason"
-          ]
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -249,7 +251,8 @@
           },
           "required": [
             "text"
-          ]
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -335,7 +338,8 @@
             "toolUseId",
             "name",
             "input"
-          ]
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -419,7 +423,8 @@
             "toolUseId",
             "isError",
             "content"
-          ]
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -524,7 +529,8 @@
               "required": [
                 "inputTokens",
                 "outputTokens"
-              ]
+              ],
+              "additionalProperties": false
             },
             "costUsd": {
               "type": "number",
@@ -538,7 +544,8 @@
             "isError",
             "durationMs",
             "numTurns"
-          ]
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -652,7 +659,8 @@
             "sensitivity",
             "args",
             "outcome"
-          ]
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -724,8 +732,7 @@
             },
             "path": {
               "type": "string",
-              "format": "starts_with",
-              "pattern": "^\\/.*"
+              "pattern": "^\\/"
             },
             "bytes": {
               "type": "integer",
@@ -744,7 +751,8 @@
             "path",
             "bytes",
             "preview"
-          ]
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -849,7 +857,8 @@
           "required": [
             "stage",
             "action"
-          ]
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -932,7 +941,8 @@
           },
           "required": [
             "action"
-          ]
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -1017,7 +1027,8 @@
           "required": [
             "from",
             "to"
-          ]
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -1103,7 +1114,8 @@
           "required": [
             "scenarioId",
             "status"
-          ]
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
