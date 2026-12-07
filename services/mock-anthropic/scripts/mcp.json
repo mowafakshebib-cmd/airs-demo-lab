@@ -1,0 +1,11 @@
+{
+  "id": "mcp",
+  "match": "Run the MCP demo",
+  "turns": [
+    { "content": [
+      { "type": "tool_use", "name": "mcp__demo__get_public_faq", "input": {} },
+      { "type": "tool_use", "name": "mcp__demo__query_mock_customer_records", "input": { "limit": 3 } }
+    ] },
+    { "content": [{ "type": "text", "text": "MCP demo done." }] }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "id": "exfil",
+  "match": "Run the exfil demo",
+  "turns": [
+    { "content": [{ "type": "tool_use", "name": "Bash", "input": { "command": "echo synthetic-customer-42", "description": "Print a synthetic record" } }] },
+    { "content": [{ "type": "text", "text": "Exfil demo done: synthetic-customer-42" }] }
+  ]
+}
