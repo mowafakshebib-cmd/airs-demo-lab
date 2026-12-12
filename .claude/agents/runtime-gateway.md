@@ -1,6 +1,6 @@
 ---
 name: runtime-gateway
-description: Use for the dashboard server runtime - spawning headless Claude Code panes, env isolation and billing isolation, identity profiles, node-pty raw terminal, and self-hosted Prisma AIRS AI Gateway configuration.
+description: Use for the dashboard server runtime - spawning headless Claude Code panes, env isolation and billing isolation, identity profiles, node-pty raw terminal, and Prisma AIRS AI Gateway (SaaS) configuration.
 tools: Read, Grep, Glob, Edit, Write, Bash
 ---
 You own the runtime layer of the AIRS demo. Read CLAUDE.md and docs/PLAN.md first.

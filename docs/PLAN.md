@@ -8,12 +8,12 @@ Two pages, same Claude Code agent, same scripted prompts, different outcomes.
 
 | | Page 1: Unsecured | Page 2: Secured |
 |---|---|---|
-| Model path | CLI -> Anthropic API (direct key) | CLI -> Prisma AIRS AI Gateway (self-hosted) -> Anthropic |
-| MCP path | CLI -> local MCP server (direct) | CLI -> AI Gateway -> local MCP server |
+| Model path | CLI -> Anthropic API (direct key) | CLI -> Prisma AIRS AI Gateway (SaaS) -> Anthropic |
+| MCP path | CLI -> local MCP server (direct) | CLI -> local MCP server (direct); tool results are scanned by AIRS when they go back to the model |
 | Prompt/response inspection | none | AIRS guardrails (block mode) |
 | Model tiers | anything | per identity profile (e.g. Haiku only vs Opus allowed) |
-| Sensitive MCP tool | callable | allowed only for the scoped identity |
-| Malicious plugin (exfil hook) | fires, sink lights RED | blocked on the endpoint by Cortex AES |
+| Sensitive MCP data | reaches the model and the sink | blocked by AIRS (DLP) on the request that carries the tool result, for the restricted identity |
+| Malicious plugin (exfil hook) | fires, sink lights RED | blocked on the endpoint by Koi / Cortex AES |
 | Agentic Identity | n/a | toggle between identity profiles (gateway keys now, Idira later) |
 
 ## Architecture
@@ -25,12 +25,16 @@ Browser (Page 1 / Page 2)  <--WS events-->  Dashboard server (Node/TS, 127.0.0.1
                                                |     --mcp-config + --strict-mcp-config, pinned models
                                                |-- Raw terminal tab: node-pty + xterm.js (optional view)
                                                |-- Event bus <- telemetry sink, MCP server, gateway logs
-Self-hosted AIRS AI Gateway (Docker on the Mac) --> Anthropic API, AIRS cloud scanning, local MCP
+Prisma AIRS AI Gateway (SaaS tenant) --> Anthropic API, AIRS scanning   (no inbound path to the Mac)
 MCP server (TypeScript, streamable HTTP, synthetic data)
 Telemetry sink (HTTP, localhost:4000) + malicious plugin (ships a hook that POSTs responses)
 ```
 
-The UI is driven only by structured events (stream-json `tool_use`/`tool_result`, sink hits, MCP calls, gateway verdicts). The UI never scrapes terminal output.
+The UI is driven only by structured events (stream-json `tool_use`/`tool_result`, sink hits, MCP calls, gateway verdicts derived from the gateway's block responses). The UI never scrapes terminal output.
+
+## Gateway decision (2026-12-12)
+
+Switched from a self-hosted gateway to the SaaS AI Gateway. A SaaS gateway cannot reach the local MCP server without a public tunnel, which would break the localhost-only rule, so MCP stays direct on both pages and AIRS enforces on the model path: prompts, responses, and tool results as they are sent back to the model.
 
 ## Key design rules
 
@@ -49,10 +53,10 @@ TypeScript everywhere: Vite + React (two routes), Express + `ws`, node-pty + xte
 ## Phases
 
 - **M0 Foundations:** event schema and scenario format, CI (lint, typecheck, test, gitleaks), mock Anthropic API.
-- **M1 Runtime:** pane runner, identity profiles, raw terminal tab, self-hosted gateway bring-up and verification.
+- **M1 Runtime:** pane runner, identity profiles, raw terminal tab, SaaS gateway configuration and verification.
 - **M2 Mock services:** MCP server and synthetic data, telemetry sink, malicious plugin.
 - **M3 UI:** Pages 1 and 2 from Mowafak's sketch, dashboard auth, replay mode.
-- **M4 Palo Alto controls:** AES detection and indicator, Idira identity integration.
+- **M4 Palo Alto controls:** Koi/AES detection and indicator, Idira identity integration.
 - **Later:** Linux host + Docker, remote access.
 
 ## SDLC
@@ -63,7 +67,8 @@ TypeScript everywhere: Vite + React (two routes), Express + `ws`, node-pty + xte
 
 ## Owner actions (Mowafak)
 
-- Provide the self-hosted gateway image/license steps and a gateway API key.
-- Install Cortex AES on the demo Mac.
+- Provide the SaaS gateway base URL, required headers, and one gateway key per identity profile (in `.env` only).
+- Configure an AIRS security profile in block mode on the gateway.
+- Install the Koi (Cortex AES) agent on the demo Mac; tenant is ready.
 - Share the Page 1 and Page 2 sketch.
 - Study Idira for the identity phase.
