@@ -35,7 +35,7 @@ The UI is driven only by structured events (stream-json `tool_use`/`tool_result`
 
 ## Gateway and MCP decision (2026-12-12)
 
-The gateway is the SaaS AI Gateway, not self-hosted. The MCP is Supabase's hosted MCP on a **dedicated demo Supabase account**. Supabase access tokens are account-wide, so the token must never belong to a real account. The account holds one project, seeded with synthetic customers (`supabase/seed.sql`). Page 2 registers that MCP in the gateway, so the gateway can enforce per-identity tool access. Nothing on the Mac is exposed.
+The gateway is the SaaS AI Gateway, not self-hosted. The MCP is Supabase's hosted MCP on a **dedicated demo Supabase account**. Supabase access tokens are account-wide, so the token must never belong to a real account. The account holds one project, seeded with synthetic customers (`supabase/seed.sql`). The MCP URL is always scoped to that project (`?project_ref=`), so the injection demo can't reach anything else. Page 2 registers that MCP in the gateway, so the gateway can enforce per-identity tool access. Nothing on the Mac is exposed.
 
 ## Demo scenarios
 
@@ -79,7 +79,7 @@ TypeScript everywhere: Vite + React (two routes), Express + `ws`, node-pty + xte
 
 - Provide the SaaS gateway base URL, required headers, and one gateway key per identity profile (in `.env` only).
 - Configure an AIRS security profile in block mode on the gateway.
-- Install the Koi (Cortex AES) agent on the demo Mac; tenant is ready.
+- Install the Koi agent (Koi Agentic Endpoint Security, now part of Cortex AES) on the demo Mac; tenant is ready.
 - Create a dedicated demo Supabase account and project, run `supabase/seed.sql`, and register its MCP in the gateway (token in `.env` / gateway only).
 - Share the Page 1 and Page 2 sketch.
 - Study Idira for the identity phase.

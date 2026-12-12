@@ -2,7 +2,7 @@
 
 A local, two-page demo that compares an **unsecured** Claude Code agent with one **secured by Palo Alto Networks Prisma AIRS**: AI Gateway, AIRS runtime inspection, Agentic Identity, and Cortex Agentic Endpoint Security (AES).
 
-All data is synthetic, and every mock target runs on localhost. See [docs/PLAN.md](docs/PLAN.md) for the architecture and [CLAUDE.md](CLAUDE.md) for the project rules.
+All data is synthetic. The mock targets run on localhost; the one remote piece is Supabase's hosted MCP on a dedicated demo account. See [docs/PLAN.md](docs/PLAN.md) for the architecture and [CLAUDE.md](CLAUDE.md) for the project rules.
 
 > Status: scaffolding. Implementation is tracked in GitHub Issues.
 
