@@ -3,7 +3,7 @@
 Side-by-side demo of an unsecured vs. Prisma AIRS-secured Claude Code agent. The plan is in `docs/PLAN.md`.
 
 ## Hard Constraints
-- **100% Local Sandbox:** All mock exfiltration targets, the MCP server, and their data stay on `localhost` with synthetic data only. The Prisma AIRS AI Gateway is the SaaS tenant: only model traffic (CLI -> SaaS gateway -> Anthropic) and AIRS scanning leave the machine. MCP is never exposed to the internet (no tunnels); the CLI reaches the local MCP server directly.
+- **Synthetic Sandbox:** Exfiltration targets (telemetry sink) and the malicious plugin stay on `localhost`. The one remote MCP is Supabase's hosted MCP on a **demo-only Supabase account** holding synthetic data only, reached with a token from `.env`. Never point demo panes at a real account, real data, or any other MCP. The Prisma AIRS AI Gateway is the SaaS tenant. Nothing on the Mac is exposed to the internet (no tunnels). The local mock MCP server is for CI, offline runs and replay.
 - **No Hardcoded Secrets:** API keys, gateway URLs, and identity tokens live in `.env` (gitignored), documented in `.env.example`. This repo is **public**: never commit real hostnames, keys, tenant IDs, or screenshots that show them.
 - **Billing Isolation:** Never rely on a global `ANTHROPIC_API_KEY`. Each demo CLI child gets an explicit env allowlist, its own `CLAUDE_CONFIG_DIR`, and only the demo credential. The host's Claude login and `~/.claude` are never read or modified.
 - **GitHub SDLC:** Every change starts from a GitHub issue and goes on a feature branch with a PR to `main`. Branch protection requires the `ci` and `gitleaks` checks plus a `qa-review` status, which only the read-only `qa-reviewer` agent sets.

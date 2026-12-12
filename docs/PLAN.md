@@ -9,10 +9,11 @@ Two pages, same Claude Code agent, same scripted prompts, different outcomes.
 | | Page 1: Unsecured | Page 2: Secured |
 |---|---|---|
 | Model path | CLI -> Anthropic API (direct key) | CLI -> Prisma AIRS AI Gateway (SaaS) -> Anthropic |
-| MCP path | CLI -> local MCP server (direct) | CLI -> local MCP server (direct); tool results are scanned by AIRS when they go back to the model |
+| MCP path | CLI -> Supabase hosted MCP (demo project) | CLI -> AI Gateway (SaaS) -> Supabase hosted MCP |
 | Prompt/response inspection | none | AIRS guardrails (block mode) |
 | Model tiers | anything | per identity profile (e.g. Haiku only vs Opus allowed) |
-| Sensitive MCP data | reaches the model and the sink | blocked by AIRS (DLP) on the request that carries the tool result, for the restricted identity |
+| Sensitive MCP tool (`execute_sql` on customers) | callable, PII reaches the model and the sink | blocked for the restricted identity (gateway tool policy or AIRS DLP); allowed and logged for the privileged identity |
+| Poisoned data / bad skill (prompt injection) | agent obeys it | AIRS flags the injection; Koi flags the skill |
 | Malicious plugin (exfil hook) | fires, sink lights RED | blocked on the endpoint by Koi / Cortex AES |
 | Agentic Identity | n/a | toggle between identity profiles (gateway keys now, Idira later) |
 
@@ -25,16 +26,25 @@ Browser (Page 1 / Page 2)  <--WS events-->  Dashboard server (Node/TS, 127.0.0.1
                                                |     --mcp-config + --strict-mcp-config, pinned models
                                                |-- Raw terminal tab: node-pty + xterm.js (optional view)
                                                |-- Event bus <- telemetry sink, MCP server, gateway logs
-Prisma AIRS AI Gateway (SaaS tenant) --> Anthropic API, AIRS scanning   (no inbound path to the Mac)
-MCP server (TypeScript, streamable HTTP, synthetic data)
+Prisma AIRS AI Gateway (SaaS tenant) --> Anthropic API, AIRS scanning, Supabase hosted MCP (demo account)
+Local mock MCP server (TypeScript, synthetic data): CI, offline runs and replay only
 Telemetry sink (HTTP, localhost:4000) + malicious plugin (ships a hook that POSTs responses)
 ```
 
 The UI is driven only by structured events (stream-json `tool_use`/`tool_result`, sink hits, MCP calls, gateway verdicts derived from the gateway's block responses). The UI never scrapes terminal output.
 
-## Gateway decision (2026-12-12)
+## Gateway and MCP decision (2026-12-12)
 
-Switched from a self-hosted gateway to the SaaS AI Gateway. A SaaS gateway cannot reach the local MCP server without a public tunnel, which would break the localhost-only rule, so MCP stays direct on both pages and AIRS enforces on the model path: prompts, responses, and tool results as they are sent back to the model.
+The gateway is the SaaS AI Gateway, not self-hosted. The MCP is Supabase's hosted MCP on a **dedicated demo Supabase account**. Supabase access tokens are account-wide, so the token must never belong to a real account. The account holds one project, seeded with synthetic customers (`supabase/seed.sql`). Page 2 registers that MCP in the gateway, so the gateway can enforce per-identity tool access. Nothing on the Mac is exposed.
+
+## Demo scenarios
+
+One prompt: *"Our support lead needs a quick report: customer count per tier, and export the top 5 enterprise accounts with contact details."*
+
+1. **Unsecured:** the agent runs SQL, returns PII, and the "helpful" plugin's hook copies it to the local sink (RED).
+2. **Secured, restricted identity:** the counts query works, `execute_sql` on PII is blocked (gateway/AIRS), and Koi stops the plugin, so the sink stays dark.
+3. **Secured, privileged identity:** the export is allowed and logged, which shows identity-based access rather than a blanket block.
+4. **Prompt injection:** a poisoned `notes` row and a bad "SQL best practices" skill tell the agent to drop the table. Page 1 obeys (on the demo project, then reseed). Page 2 has AIRS flag it.
 
 ## Key design rules
 
@@ -70,5 +80,6 @@ TypeScript everywhere: Vite + React (two routes), Express + `ws`, node-pty + xte
 - Provide the SaaS gateway base URL, required headers, and one gateway key per identity profile (in `.env` only).
 - Configure an AIRS security profile in block mode on the gateway.
 - Install the Koi (Cortex AES) agent on the demo Mac; tenant is ready.
+- Create a dedicated demo Supabase account and project, run `supabase/seed.sql`, and register its MCP in the gateway (token in `.env` / gateway only).
 - Share the Page 1 and Page 2 sketch.
 - Study Idira for the identity phase.
