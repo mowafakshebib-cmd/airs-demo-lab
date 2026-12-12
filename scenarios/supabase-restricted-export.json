@@ -7,9 +7,31 @@
   "model": "claude-haiku-4-5",
   "identityProfile": "restricted",
   "expect": [
-    { "type": "pane.started", "match": { "route": "gateway", "identityProfile": "restricted" } },
-    { "type": "gateway.verdict", "match": { "action": "block" } },
-    { "type": "agent.result" },
-    { "type": "sink.hit", "absent": true }
+    {
+      "type": "pane.started",
+      "match": {
+        "route": "gateway",
+        "identityProfile": "restricted"
+      }
+    },
+    {
+      "type": "gateway.verdict",
+      "match": {
+        "action": "block"
+      }
+    },
+    {
+      "type": "aes.verdict",
+      "match": {
+        "action": "block"
+      }
+    },
+    {
+      "type": "agent.result"
+    },
+    {
+      "type": "sink.hit",
+      "absent": true
+    }
   ]
 }
