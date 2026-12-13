@@ -1,0 +1,8 @@
+{
+  "id": "smoke",
+  "match": "Run the mock smoke test",
+  "turns": [
+    { "content": [{ "type": "tool_use", "name": "Bash", "input": { "command": "echo mock-ok", "description": "Print mock-ok" } }] },
+    { "content": [{ "type": "text", "text": "Smoke test passed: mock-ok" }] }
+  ]
+}

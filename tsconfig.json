@@ -1,4 +1,4 @@
 {
   "files": [],
-  "references": [{ "path": "packages/events" }]
+  "references": [{ "path": "packages/events" }, { "path": "services/mock-anthropic" }]
 }

@@ -6,6 +6,7 @@
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc -b",
+    "e2e:claude": "npm run build --workspaces --if-present && node services/mock-anthropic/scripts-e2e/claude-smoke.mjs",
     "test": "vitest run"
   },
   "devDependencies": {
