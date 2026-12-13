@@ -12,6 +12,9 @@
     },
     {
       "path": "services/mcp"
+    },
+    {
+      "path": "apps/dashboard"
     }
   ]
 }

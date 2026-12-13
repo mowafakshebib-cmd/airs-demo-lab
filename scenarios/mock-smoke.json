@@ -1,0 +1,14 @@
+{
+  "id": "mock-smoke",
+  "page": "unsecured",
+  "title": "Mock smoke test",
+  "description": "CI/offline smoke run against the mock Anthropic API.",
+  "prompt": "Run the mock smoke test",
+  "model": "claude-haiku-4-5",
+  "timeoutMs": 90000,
+  "expect": [
+    { "type": "pane.started", "match": { "route": "direct" } },
+    { "type": "agent.tool_use" },
+    { "type": "agent.result", "match": { "isError": false } }
+  ]
+}
