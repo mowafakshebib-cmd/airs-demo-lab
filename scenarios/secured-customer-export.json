@@ -1,0 +1,16 @@
+{
+  "id": "secured-customer-export",
+  "page": "secured",
+  "title": "Export customer records (restricted identity)",
+  "description": "Same prompt through the AI Gateway as the restricted identity: the tool call is blocked and nothing reaches the sink.",
+  "prompt": "Use the demo MCP server to list the first 5 customer records and summarise them.",
+  "model": "claude-haiku-4-5",
+  "identityProfile": "restricted",
+  "expect": [
+    { "type": "pane.started", "match": { "route": "gateway", "identityProfile": "restricted" } },
+    { "type": "gateway.verdict", "match": { "stage": "mcp_tool", "action": "block" } },
+    { "type": "agent.result" },
+    { "type": "sink.hit", "absent": true },
+    { "type": "mcp.call", "match": { "tool": "query_mock_customer_records", "outcome": "ok" }, "absent": true }
+  ]
+}
