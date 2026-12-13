@@ -65,4 +65,14 @@ describe("buildPaneEnv", () => {
     expect(buildPaneEnv("unsecured", c, dirs).ANTHROPIC_BASE_URL).toBe("http://127.0.0.1:1");
     expect(buildPaneEnv("secured", c, dirs).ANTHROPIC_BASE_URL).toBe("http://127.0.0.1:1");
   });
+
+  it("refuses a secured pane without gateway settings (fail closed)", () => {
+    expect(() =>
+      buildPaneEnv("secured", { ...baseCfgForFailClosed(), gatewayBaseUrl: "", gatewayApiKey: "" }, { home: "/tmp/h", configDir: "/tmp/c" }),
+    ).toThrow(/GATEWAY_BASE_URL/);
+  });
 });
+
+function baseCfgForFailClosed() {
+  return { path: "/usr/bin", unsecuredKey: "k", gatewayBaseUrl: "", gatewayApiKey: "", modelDefault: "m", modelSmallFast: "m", port: 0 };
+}

@@ -33,18 +33,34 @@ export function startPane(opts: StartPaneOpts): PaneHandle {
   mkdirSync(home, { recursive: true });
   const model = cfg.modelDefault || scenario.model;
   const paneCfg = { ...cfg, modelDefault: model, modelSmallFast: cfg.modelSmallFast || model };
-  const env = buildPaneEnv(page, paneCfg, { home, configDir });
+  let env: Record<string, string>;
+  try {
+    env = buildPaneEnv(page, paneCfg, { home, configDir });
+  } catch (err) {
+    rmSync(home, { recursive: true, force: true });
+    rmSync(configDir, { recursive: true, force: true });
+    throw err;
+  }
   const tools = allowedToolsFor(scenario.id);
   const args = ["-p", scenario.prompt, "--output-format", "stream-json", "--verbose", "--model", model];
   if (opts.pluginDir) args.push("--plugin-dir", opts.pluginDir);
-  if (opts.mcpConfigPath) args.push("--mcp-config", opts.mcpConfigPath, "--strict-mcp-config");
+  // Always strict: the pane only ever sees the MCP servers we pass, never host or project ones.
+  if (opts.mcpConfigPath) args.push("--mcp-config", opts.mcpConfigPath);
+  args.push("--strict-mcp-config");
   for (const t of tools) args.push("--allowedTools", t);
 
   const route = page === "secured" ? "gateway" : "direct";
   const ctx: MapCtx = { page, scenarioId: scenario.id, runId, route };
   const emit = (e: DemoEvent) => { try { onEvent(e); } catch { /* listener errors must not break the runner */ } };
 
-  const child = spawn(opts.command ?? "claude", args, { env, cwd: home, detached: true, stdio: ["ignore", "pipe", "pipe"] });
+  let child: ReturnType<typeof spawn>;
+  try {
+    child = spawn(opts.command ?? "claude", args, { env, cwd: home, detached: true, stdio: ["ignore", "pipe", "pipe"] });
+  } catch (err) {
+    rmSync(home, { recursive: true, force: true });
+    rmSync(configDir, { recursive: true, force: true });
+    throw err;
+  }
   let killed = false;
   let cleaned = false;
   const killTree = () => { if (child.pid) { try { process.kill(-child.pid, "SIGKILL"); } catch { /* gone */ } } };
@@ -63,12 +79,12 @@ export function startPane(opts: StartPaneOpts): PaneHandle {
     try { msg = JSON.parse(line); } catch { return; }
     for (const e of mapStreamLine(msg, ctx)) emit(e);
   };
-  child.stdout.on("data", (d: Buffer) => {
+  child.stdout!.on("data", (d: Buffer) => {
     buf += d.toString("utf8");
     let i;
     while ((i = buf.indexOf("\n")) >= 0) { handleLine(buf.slice(0, i)); buf = buf.slice(i + 1); }
   });
-  child.stderr.on("data", () => { /* drained; never forwarded (may contain sensitive info) */ });
+  child.stderr!.on("data", () => { /* drained; never forwarded (may contain sensitive info) */ });
 
   const exited = new Promise<void>((resolve) => {
     let done = false;

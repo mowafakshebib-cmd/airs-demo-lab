@@ -33,6 +33,10 @@ export function buildPaneEnv(page: PaneId, cfg: PaneConfig, dirs: PaneDirs): Rec
     if (cfg.mockAnthropicUrl) env.ANTHROPIC_BASE_URL = cfg.mockAnthropicUrl;
     env.ANTHROPIC_API_KEY = cfg.unsecuredKey;
   } else {
+    // Fail closed: never start a "secured" pane that isn't actually routed through the gateway.
+    if (!cfg.mockAnthropicUrl && (!cfg.gatewayBaseUrl || !cfg.gatewayApiKey)) {
+      throw new Error("Secured pane needs GATEWAY_BASE_URL and GATEWAY_API_KEY in .env");
+    }
     env.ANTHROPIC_BASE_URL = cfg.mockAnthropicUrl || cfg.gatewayBaseUrl;
     env.ANTHROPIC_AUTH_TOKEN = cfg.gatewayApiKey;
     if (cfg.gatewayHeaders) env.ANTHROPIC_CUSTOM_HEADERS = cfg.gatewayHeaders;
