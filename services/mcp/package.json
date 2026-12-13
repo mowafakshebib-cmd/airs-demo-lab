@@ -1,0 +1,15 @@
+{
+  "name": "@airs/mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": { "mcp": "./dist/cli.js" },
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "scripts": {
+    "build": "tsc -b",
+    "start": "tsc -b && node dist/cli.js"
+  },
+  "dependencies": { "@airs/events": "*", "@modelcontextprotocol/sdk": "^1.32.0", "zod": "^4.0.0" }
+}

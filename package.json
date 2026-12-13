@@ -10,7 +10,7 @@
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc -b",
-    "e2e:claude": "npm run build --workspaces --if-present && node services/mock-anthropic/scripts-e2e/claude-smoke.mjs && node services/sink/scripts-e2e/claude-exfil.mjs",
+    "e2e:claude": "npm run build --workspaces --if-present && node services/mock-anthropic/scripts-e2e/claude-smoke.mjs && node services/sink/scripts-e2e/claude-exfil.mjs && node services/mcp/scripts-e2e/claude-mcp.mjs",
     "test": "vitest run"
   },
   "devDependencies": {
